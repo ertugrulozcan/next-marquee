@@ -62,7 +62,7 @@ function ScrubDemo() {
 function HoverDemo() {
 	return (
 		<div>
-			<Marquee speed={70} pauseOnHover className="news-set">
+			<Marquee speed={200} pauseOnHover className="news-set">
 				{["Hover me to pause", "Move away to resume", "Position is preserved"].map((t) => (
 					<Chip key={t}>{t}</Chip>
 				))}
@@ -90,6 +90,19 @@ function LoopDemo() {
 			<p className="hint text-center">
 				Finite <code>loop</code> stops at the end position and fires <code>onComplete</code> once.
 			</p>
+		</div>
+	)
+}
+
+function GradientDemo() {
+	return (
+		<div className="gradient-container">
+			<Marquee speed={70} pauseOnHover={false} className="news-set">
+				{NEWS.map((t) => <Chip key={t}>{t}</Chip>)}
+			</Marquee>
+
+			<div className="left-gradient"></div>
+			<div className="right-gradient"></div>
 		</div>
 	)
 }
@@ -127,6 +140,11 @@ function App() {
 				<section>
 					<h2>04 — Finite loop &amp; onComplete</h2>
 					<LoopDemo />
+				</section>
+
+				<section>
+					<h2>05 — Gradient</h2>
+					<GradientDemo />
 				</section>
 			</main>
 
