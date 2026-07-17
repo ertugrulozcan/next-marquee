@@ -1,0 +1,55 @@
+{
+	"name": "next-marquee",
+	"version": "0.1.0",
+	"description": "Compositor-driven React marquee built on the Web Animations API. Jank-free runtime speed changes, reverse scrolling, phase-preserving resize, reduced-motion support. SSR-safe, works with Next.js App Router and Pages Router.",
+	"type": "module",
+	"main": "./dist/index.cjs",
+	"module": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js",
+			"require": "./dist/index.cjs"
+		}
+	},
+	"files": [
+		"dist"
+	],
+	"sideEffects": false,
+	"scripts": {
+		"build": "tsup",
+		"typecheck": "tsc --noEmit",
+		"prepublishOnly": "npm run typecheck && npm run build"
+	},
+	"peerDependencies": {
+		"react": ">=18.0.0",
+		"react-dom": ">=18.0.0"
+	},
+	"devDependencies": {
+		"@types/react": "^18.3.0",
+		"react": "^18.3.0",
+		"react-dom": "^18.3.0",
+		"tsup": "^8.0.0",
+		"typescript": "^5.4.0"
+	},
+	"keywords": [
+		"react",
+		"nextjs",
+		"marquee",
+		"ticker",
+		"scroller",
+		"web-animations-api",
+		"waapi",
+		"performance"
+	],
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/ertugrulozcan/next-marquee.git"
+	},
+	"bugs": {
+		"url": "https://github.com/ertugrulozcan/next-marquee/issues"
+	},
+	"homepage": "https://github.com/ertugrulozcan/next-marquee#readme"
+}
