@@ -3,7 +3,7 @@
 <head>
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	<title>next-marquee — compositor-driven React marquee</title>
+	<title>next-marquee — Compositor-driven React Marquee</title>
 	<meta name="description" content="A React marquee built on the Web Animations API. Jank-free speed changes, reverse scrolling, phase-preserving resize." />
 	<link rel="preconnect" href="https://fonts.googleapis.com" />
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,6 +13,7 @@
 			--bg: #0d1321;
 			--border: #2f3b54;
 			--panel: #141c2e;
+			--panel-dim: #141c2e88;
 			--panel-edge: #1f2b44;
 			--amber: #ffb347;
 			--amber-dim: #b87d2a;
@@ -167,6 +168,35 @@
 		.hint code { color: var(--amber); font-size: 0.85em; }
 		
 		.text-center { text-align: center; }
+
+		.gradient-container {
+			display: flex; 
+			position: relative; 
+			align-items: center; 
+			background-color: var(--panel);
+		}
+
+		.left-gradient {
+			position: absolute; 
+			top: 0; 
+			left: 0; 
+			width: 12rem; 
+			height: 100%; 
+			background-image: linear-gradient(to right, var(--panel) 0%, var(--panel-dim) 50%, transparent 100%);
+			background-color: var(--panel);
+			background-color: transparent; 
+		}
+
+		.right-gradient {
+			position: absolute; 
+			top: 0; 
+			right: 0; 
+			width: 12rem; 
+			height: 100%; 
+			background-image: linear-gradient(to left, var(--panel) 0%, var(--panel-dim) 50%, transparent 100%);
+			background-color: var(--panel);
+			background-color: transparent; 
+		}
 
 		footer {
 			border-top: 1px solid var(--panel-edge);
