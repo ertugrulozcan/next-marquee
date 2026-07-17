@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>next-marquee — compositor-driven React marquee</title>
+	<meta name="description" content="A React marquee built on the Web Animations API. Jank-free speed changes, reverse scrolling, phase-preserving resize." />
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+	<style>
+		:root {
+			--bg: #0d1321;
+			--border: #2f3b54;
+			--panel: #141c2e;
+			--panel-edge: #1f2b44;
+			--amber: #ffb347;
+			--amber-dim: #b87d2a;
+			--ink: #e9edf4;
+			--muted: #8b96a8;
+			--ok: #6fd08c;
+		}
+
+		* { box-sizing: border-box; margin: 0; }
+
+		body {
+			background: var(--bg);
+			color: var(--ink);
+			font-family: "Space Grotesk", system-ui, sans-serif;
+			line-height: 1.6;
+		}
+
+		code, .install code, .hero-item, .speed-readout {
+			font-family: "IBM Plex Mono", ui-monospace, monospace;
+		}
+
+		/* ---- hero: the component itself is the signage ---- */
+		.hero {
+			padding: 4.5rem 1.5rem 3.5rem;
+			max-width: 860px;
+			margin: 0 auto;
+			text-align: center;
+		}
+
+		.hero-board {
+			border: 1px solid var(--panel-edge);
+			border-radius: 10px;
+			background:
+				repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0 1px, transparent 1px 4px),
+				linear-gradient(180deg, #10182a, #0b101d);
+			padding: 1.1rem 0;
+			margin-bottom: 2.5rem;
+			box-shadow: 0 0 40px rgba(255, 179, 71, 0.06) inset;
+		}
+
+		.hero-item {
+			color: var(--amber);
+			text-shadow: 0 0 12px rgba(255, 179, 71, 0.45);
+			font-size: 1.35rem;
+			font-weight: 600;
+			letter-spacing: 0.12em;
+			display: inline-flex;
+			align-items: center;
+			white-space: nowrap;
+		}
+
+		.hero-item .dot {
+			display: inline-block;
+			width: 6px; height: 6px;
+			border-radius: 50%;
+			background: var(--amber-dim);
+			margin: 0 2.2rem;
+		}
+
+		h1 {
+			font-size: clamp(2.4rem, 6vw, 3.6rem);
+			font-weight: 700;
+			letter-spacing: -0.02em;
+		}
+
+		.tagline { color: var(--muted); margin: 0.9rem 0 1.8rem; }
+
+		.install {
+			display: inline-block;
+			border: 1px solid var(--panel-edge);
+			border-radius: 8px;
+			background: var(--panel);
+			padding: 0.65rem 1.2rem;
+		}
+
+		.install code { color: var(--amber); font-size: 0.95rem; }
+
+		.links { margin-top: 1.4rem; display: flex; gap: 1.6rem; justify-content: center; }
+		.links a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--panel-edge); }
+		.links a:hover, .links a:focus-visible { color: var(--ink); border-color: var(--amber); }
+
+		/* ---- demo sections ---- */
+		main { max-width: 860px; margin: 0 auto; padding: 0 1.5rem 4rem; }
+
+		section { margin-top: 3.2rem; }
+
+		h2 {
+			font-size: 0.85rem;
+			font-weight: 500;
+			letter-spacing: 0.16em;
+			text-transform: uppercase;
+			color: var(--muted);
+			margin-bottom: 1rem;
+		}
+
+		section > div > :first-child,
+		section > :nth-child(2) {
+			border: 1px solid var(--panel-edge);
+			border-radius: 10px;
+			background: var(--panel);
+			padding: 1rem 0;
+		}
+
+		.chip {
+			white-space: nowrap;
+			margin: 0 0.6rem;
+			padding: 0.4rem 0.9rem;
+			border: 1px solid var(--panel-edge);
+			border-radius: 999px;
+			font-size: 0.9rem;
+			color: var(--ink);
+			background: #101828;
+		}
+
+		.controls {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 1rem;
+			margin-top: 1rem;
+			flex-wrap: wrap;
+		}
+
+		.btn {
+			font: inherit;
+			font-size: 0.85rem;
+			color: var(--ink);
+			background: var(--panel);
+			border: 1px solid var(--border);
+			border-radius: 8px;
+			padding: 0.55rem 1rem;
+			cursor: pointer;
+			user-select: none;
+			touch-action: none;
+		}
+
+		.btn:hover { border-color: var(--amber-dim); }
+		.btn:active { background: #1a2438; border-color: var(--amber); }
+		.btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+		.speed-readout {
+			min-width: 7ch;
+			text-align: center;
+			color: var(--amber);
+			font-size: 0.9rem;
+		}
+
+		.status { font-size: 0.9rem; color: var(--muted); }
+		.status-done { color: var(--ok); }
+
+		.hint { color: var(--muted); font-size: 0.9rem; margin-top: 0.8rem; padding-inline: 1rem; }
+		.hint code { color: var(--amber); font-size: 0.85em; }
+		
+		.text-center { text-align: center; }
+
+		footer {
+			border-top: 1px solid var(--panel-edge);
+			color: var(--muted);
+			font-size: 0.85rem;
+			text-align: center;
+			padding: 2rem 1.5rem 3rem;
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			.hero-item { text-shadow: none; }
+		}
+	</style>
+</head>
+<body>
+	<div id="root"></div>
+	<script src="./assets/demo.js"></script>
+</body>
+</html>

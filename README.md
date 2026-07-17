@@ -2,6 +2,8 @@
 
 A compositor-driven React marquee built on the Web Animations API. Framework-agnostic — works in any React 18+ app, with first-class support for Next.js (App Router and Pages Router, SSR-safe) and Typescript.
 
+### [**DEMO**](https://ertugrulozcan.github.io/next-marquee)
+
 ## Why another marquee?
 
 Most marquee components animate with `requestAnimationFrame` + per-frame style mutation, which forces style recalculation and re-layerization on the main thread every frame. This one drives a single WAAPI transform animation that runs entirely on the compositor thread — after setup, the main thread does zero work per frame.

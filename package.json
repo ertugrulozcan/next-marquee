@@ -20,7 +20,8 @@
 	"scripts": {
 		"build": "tsup",
 		"typecheck": "tsc --noEmit",
-		"prepublishOnly": "npm run typecheck && npm run build"
+		"prepublishOnly": "npm run typecheck && npm run build",
+		"build:demo": "esbuild demo/main.tsx --bundle --minify --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --outfile=docs/assets/demo.js"
 	},
 	"peerDependencies": {
 		"react": ">=18.0.0",
@@ -28,6 +29,7 @@
 	},
 	"devDependencies": {
 		"@types/react": "^18.3.0",
+		"esbuild": "^0.28.1",
 		"react": "^18.3.0",
 		"react-dom": "^18.3.0",
 		"tsup": "^8.0.0",
