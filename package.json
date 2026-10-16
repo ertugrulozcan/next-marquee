@@ -1,6 +1,6 @@
 {
 	"name": "next-marquee",
-	"version": "0.1.0",
+	"version": "1.0.0",
 	"description": "Compositor-driven React marquee built on the Web Animations API. Jank-free runtime speed changes, reverse scrolling, phase-preserving resize, reduced-motion support. SSR-safe, works with Next.js App Router and Pages Router.",
 	"type": "module",
 	"main": "./dist/index.cjs",

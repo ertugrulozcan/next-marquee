@@ -44,12 +44,16 @@ export default function Marquee(props: MarqueeProps) {
 	const singleSetRef = React.useRef<HTMLDivElement>(null)
 	const trackRef = React.useRef<HTMLDivElement>(null)
 	const animationRef = React.useRef<Animation | null>(null)
-	const resumeProgressRef = React.useRef<number>(0)
+	const resumeRef = React.useRef<{ iteration: number; progress: number; offsetPx: number } | null>(null)
 
 	const speed = props.speed ?? DEFAULT_SPEED
 	const pauseOnHover = props.pauseOnHover ?? DEFAULT_PAUSE_ON_HOVER
 	const play = props.play ?? DEFAULT_PLAY
 	const loop = props.loop ?? DEFAULT_LOOP
+
+	// Read when (re)creating the animation, without making speed a dependency of that effect.
+	const rateRef = React.useRef(speed / BASE_SPEED)
+	rateRef.current = speed / BASE_SPEED
 
 	const onCompleteRef = React.useRef(props.onComplete)
 	React.useEffect(() => {
@@ -66,20 +70,31 @@ export default function Marquee(props: MarqueeProps) {
 
 	const recompute = React.useCallback(() => {
 		const wrapper = wrapperRef.current;
+		const track = trackRef.current;
 		const singleSet = singleSetRef.current;
-		if (!wrapper || !singleSet) {
+		if (!wrapper || !track || !singleSet) {
 			return;
 		}
 
-		const wrapperWidth = wrapper.offsetWidth;
-		const singleWidth = singleSet.offsetWidth;
-		if (singleWidth === 0) {
+		// The loop period is the distance from one copy's start to the next one's: the set's
+		// border box plus its horizontal margins plus the track's gap. Computed styles give
+		// fractional layout values (offsetWidth is rounded to an integer) and are unaffected
+		// by transforms, so the animated distance matches the real period exactly.
+		const setCss = getComputedStyle(singleSet);
+		const px = (value: string) => parseFloat(value) || 0;
+		let borderBoxWidth = px(setCss.width);
+		if (setCss.boxSizing !== "border-box") {
+			borderBoxWidth += px(setCss.paddingLeft) + px(setCss.paddingRight) + px(setCss.borderLeftWidth) + px(setCss.borderRightWidth);
+		}
+
+		const period = borderBoxWidth + px(setCss.marginLeft) + px(setCss.marginRight) + px(getComputedStyle(track).columnGap);
+		if (period <= 0) {
 			return;
 		}
 
-		const needed = Math.ceil(wrapperWidth / singleWidth) + 1;
+		const needed = Math.ceil(wrapper.clientWidth / period) + 1;
 		setCopyCount(Math.max(needed, 2));
-		setWidth(singleWidth);
+		setWidth((prev) => Math.abs(prev - period) < 0.001 ? prev : period);
 	}, [])
 
 	React.useEffect(() => {
@@ -95,6 +110,11 @@ export default function Marquee(props: MarqueeProps) {
 
 		return () => resizeObserver.disconnect();
 	}, [recompute])
+
+	// Margin or gap changes from new class names don't resize the observed boxes.
+	React.useEffect(() => {
+		recompute();
+	}, [recompute, props.className, props.loopClassName])
 
 	const durationMs = React.useMemo(() => {
 		return (width / BASE_SPEED) * 1000;
@@ -118,8 +138,23 @@ export default function Marquee(props: MarqueeProps) {
 			easing: "linear",
 		});
 
-		if (resumeProgressRef.current > 0) {
-			animation.currentTime = resumeProgressRef.current * durationMs;
+		// Resume at the same pixel offset rather than the same fraction of the loop: when the
+		// width changes, a fraction would land on a different position and the content would jump.
+		// Setting startTime (instead of currentTime) with the final rate already applied also
+		// skips the pending-play phase, which would otherwise hold the content for a frame.
+		const resume = resumeRef.current;
+		if (resume) {
+			const offsetPx = resume.progress >= 1 ? width : resume.offsetPx % width;
+			const resumeTime = ((resume.iteration * width + offsetPx) / BASE_SPEED) * 1000;
+			const timelineTime = document.timeline.currentTime;
+			const rate = rateRef.current;
+			if (typeof timelineTime === "number" && rate !== 0) {
+				animation.playbackRate = rate;
+				animation.startTime = timelineTime - resumeTime / rate;
+			}
+			else {
+				animation.currentTime = resumeTime;
+			}
 		}
 
 		animation.onfinish = () => {
@@ -134,7 +169,7 @@ export default function Marquee(props: MarqueeProps) {
 			const timing = animation.effect?.getComputedTiming();
 			const progress = timing?.progress ?? 0;
 			const iteration = timing?.currentIteration ?? 0;
-			resumeProgressRef.current = iteration + progress;
+			resumeRef.current = { iteration, progress, offsetPx: progress * width };
 			animation.cancel();
 		};
 	}, [width, durationMs, loop]);

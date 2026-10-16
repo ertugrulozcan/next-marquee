@@ -10,7 +10,8 @@ Most marquee components animate with `requestAnimationFrame` + per-frame style m
 
 - **Jank-free runtime speed changes.** Speed is applied via `updatePlaybackRate()` on a fixed timeline, so changing `speed` mid-scroll never causes a position jump. Wire it to press-and-hold fast-forward buttons freely.
 - **Reverse scrolling.** Negative `speed` plays the marquee backwards, with automatic runway management so backward playback never hits the animation's start and stalls.
-- **Phase-preserving resize.** When content or container size changes, the marquee resumes from its current loop phase instead of snapping back to the start.
+- **Seamless looping.** The loop distance is measured with sub-pixel precision and includes margins on the content set and `gap` on the track, so the wrap from one pass to the next is invisible at any content width.
+- **Position-preserving resize.** When content or container size changes (late-loading fonts or images, responsive breakpoints, live data), the marquee continues from the exact pixel position it was at — no snap back to the start, no jump.
 - **Reduced motion.** Respects `prefers-reduced-motion: reduce` automatically, including live changes to the preference.
 - **No styling dependency.** No CSS import, no Tailwind requirement. Layout is inline; hooks for your own classes are provided.
 
@@ -41,6 +42,14 @@ export default function Ticker() {
 }
 ```
 
+Even spacing between items, including between the last item of one set and the first item of the next — use the same gap inside each set (`className`) and between sets (`loopClassName`):
+
+```tsx
+<Marquee className="gap-8" loopClassName="gap-8">
+	{items}
+</Marquee>
+```
+
 Press-and-hold scrub buttons:
 
 ```tsx
@@ -57,11 +66,11 @@ Press-and-hold scrub buttons:
 | `speed` | `number` | `60` | Pixels per second. Negative values scroll backwards. Changing it at runtime is seamless. |
 | `play` | `boolean` | `true` | Pauses/resumes the animation, preserving position. |
 | `pauseOnHover` | `boolean` | `true` | Pause while the pointer is over the marquee. |
-| `loop` | `number` | `Infinity` | Number of passes (one pass = one content-set width). When finite, the marquee stops at the end and `onComplete` fires. |
+| `loop` | `number` | `Infinity` | Number of passes (one pass = one content-set width plus its horizontal margins and the track's `gap`). When finite, the marquee stops at the end and `onComplete` fires. |
 | `onComplete` | `() => void` | — | Called when a finite `loop` finishes. |
 | `rootClassName` | `string` | — | Class for the outer clipping container. |
-| `loopClassName` | `string` | — | Class for the moving track. |
-| `className` | `string` | — | Class for each content set. |
+| `loopClassName` | `string` | — | Class for the moving track. A `gap` here sets the spacing between content sets. |
+| `className` | `string` | — | Class for each content set. Horizontal margins are included in the loop distance. |
 
 ## Known limitations
 
